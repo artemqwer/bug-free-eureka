@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Спектр можливостей — Інтерактивний соціальний плакат</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800;900&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F2EBDD;
+    --ink: #16140F;
+    --muted: #6B6258;
+    --accent: #E25C3A;
+    --line: rgba(22, 20, 15, 0.14);
+    --font-display: 'Unbounded', system-ui, sans-serif;
+    --font-body: 'Manrope', system-ui, sans-serif;
+    --font-scale: 1;
+    --tile-anim: 0;
+  }
+
+  body.high-contrast {
+    --bg: #000;
+    --ink: #FFFFFF;
+    --muted: #FFE600;
+    --accent: #FFE600;
+    --line: rgba(255, 230, 0, 0.55);
+  }
+
+  body.dyslexia {
+    --font-body: 'Lexend', system-ui, sans-serif;
+    --font-display: 'Lexend', system-ui, sans-serif;
+  }
+  body.dyslexia { letter-spacing: 0.01em; }
+  body.dyslexia .title,
+  body.dyslexia .slogan { letter-spacing: 0; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: calc(16px * var(--font-scale)); }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background .35s ease, color .35s ease;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .poster {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 56px 64px 96px;
+    display: grid;
+    gap: 36px;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar .dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  body.high-contrast .topbar .dot { outline: 1px solid var(--accent); }
+
+  /* TITLE */
+  .title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.8rem, 8.5vw, 6.4rem);
+    line-height: 0.88;
+    letter-spacing: -0.025em;
+    margin-top: 6px;
+  }
+  .title .accent { color: var(--accent); }
+  .title .small {
+    display: block;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: clamp(0.85rem, 1.1vw, 1rem);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-top: 18px;
+    max-width: 560px;
+    line-height: 1.55;
+    text-transform: none;
+  }
+
+  /* STAGE */
+  .stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    background: #0E0D0A;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.45);
+  }
+  body.high-contrast .stage {
+    background: #000;
+    border: 2px solid var(--accent);
+    box-shadow: none;
+  }
+
+  .mosaic {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .tile {
+    transition: transform .35s cubic-bezier(.2,.7,.3,1.4), opacity .25s ease;
+    transform-origin: center;
+    transform-box: fill-box;
+    cursor: pointer;
+  }
+  .tile:hover {
+    transform: scale(1.18);
+  }
+  body.high-contrast .tile {
+    fill: #FFE600 !important;
+    stroke: #000;
+    stroke-width: 0.4;
+  }
+  body.high-contrast .tile.alt { fill: #FFFFFF !important; }
+
+  .figure-wrap {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .figure {
+    width: 28%;
+    height: auto;
+    filter: drop-shadow(0 6px 16px rgba(0,0,0,0.25));
+  }
+  .figure path,
+  .figure circle {
+    fill: var(--bg);
+  }
+  body.high-contrast .figure path,
+  body.high-contrast .figure circle {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  /* Stage label */
+  .stage-label {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    color: rgba(255,255,255,0.65);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 600;
+    z-index: 3;
+  }
+  body.high-contrast .stage-label { color: var(--accent); }
+  .stage-tag {
+    position: absolute;
+    bottom: 20px;
+    right: 24px;
+    color: rgba(255,255,255,0.55);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 600;
+    z-index: 3;
+    font-variant-numeric: tabular-nums;
+  }
+  body.high-contrast .stage-tag { color: var(--accent); }
+
+  /* SLOGAN */
+  .slogan {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.018em;
+    max-width: 980px;
+  }
+  .slogan .accent { color: var(--accent); }
+  .slogan .l2 { display: block; }
+  body.dyslexia .slogan { line-height: 1.2; font-weight: 600; }
+
+  /* FOOTER */
+  .footer {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    font-size: 0.92rem;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .footer .label {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .footer p { color: var(--ink); }
+
+  /* A11Y PANEL */
+  .a11y {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 18px 18px 20px;
+    border-radius: 18px;
+    display: grid;
+    gap: 16px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.18);
+    z-index: 50;
+    min-width: 280px;
+    font-family: var(--font-body);
+    backdrop-filter: blur(8px);
+  }
+  body.high-contrast .a11y {
+    background: #000;
+    border: 2px solid var(--accent);
+    box-shadow: none;
+  }
+
+  .a11y-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 700;
+    opacity: 0.7;
+  }
+  .a11y-header::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .a11y-header .title-text { flex: 1; }
+
+  .a11y-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .a11y-row > label,
+  .a11y-row > .lbl {
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .a11y-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: rgba(255,255,255,0.10);
+    color: var(--bg);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.78rem;
+    padding: 9px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    min-width: 64px;
+    transition: background .15s, color .15s, transform .1s;
+    letter-spacing: 0.02em;
+  }
+  .a11y-btn:hover { background: rgba(255,255,255,0.18); }
+  .a11y-btn:active { transform: scale(0.96); }
+  .a11y-btn.on {
+    background: var(--accent);
+    color: #fff;
+  }
+  body.high-contrast .a11y-btn {
+    background: #000;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  body.high-contrast .a11y-btn.on {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .size-group { display: flex; gap: 5px; }
+  .size-group .a11y-btn {
+    min-width: 38px;
+    padding: 9px 8px;
+    font-size: 0.85rem;
+  }
+  .size-group .a11y-btn[data-size="0.9"] { font-size: 0.7rem; }
+  .size-group .a11y-btn[data-size="1.2"] { font-size: 1rem; }
+
+  .a11y-reset {
+    background: none;
+    border: none;
+    color: var(--bg);
+    opacity: 0.55;
+    font-family: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    justify-self: end;
+  }
+  .a11y-reset:hover { opacity: 1; }
+
+  @media (max-width: 880px) {
+    .poster { padding: 36px 24px 80px; }
+    .footer { grid-template-columns: 1fr; gap: 24px; }
+    .a11y {
+      top: auto;
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      min-width: 0;
+    }
+    .figure { width: 36%; }
+  }
+
+  /* tile pop-in animation on load */
+  @keyframes tilePop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .tile {
+    animation: tilePop 0.55s cubic-bezier(.3,.8,.4,1.3) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile { animation: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="a11y" role="region" aria-label="Налаштування доступності">
+  <div class="a11y-header">
+    <span class="title-text">Доступність</span>
+    <button class="a11y-reset" id="reset" type="button" aria-label="Скинути налаштування">скинути</button>
+  </div>
+
+  <div class="a11y-row">
+    <label class="lbl" for="hc">Високий контраст</label>
+    <button id="hc" class="a11y-btn" type="button" aria-pressed="false">увімкн.</button>
+  </div>
+
+  <div class="a11y-row">
+    <label class="lbl" for="dy">Шрифт для дислексії</label>
+    <button id="dy" class="a11y-btn" type="button" aria-pressed="false">увімкн.</button>
+  </div>
+
+  <div class="a11y-row">
+    <span class="lbl">Розмір тексту</span>
+    <div class="size-group" role="group" aria-label="Розмір тексту">
+      <button class="a11y-btn size" type="button" data-size="0.9" aria-label="Менший">А−</button>
+      <button class="a11y-btn size on" type="button" data-size="1" aria-label="Звичайний">А</button>
+      <button class="a11y-btn size" type="button" data-size="1.2" aria-label="Більший">А+</button>
+    </div>
+  </div>
+</aside>
+
+<main class="poster">
+
+  <header class="topbar">
+    <span class="mark"><span class="dot" aria-hidden="true"></span>Соціальний плакат</span>
+    <span>Інклюзія · Рівність · Гідність</span>
+    <span>№ 01 / 2026</span>
+  </header>
+
+  <h1 class="title">
+    Спектр<br>
+    <span class="accent">можливостей.</span>
+    <span class="small">Кожен елемент мозаїки — окрема людина зі своїм досвідом, голосом і потребами. Разом вони складають цілісну картину суспільства, де місце є для всіх.</span>
+  </h1>
+
+  <section class="stage" aria-label="Мозаїка з силуетом людини в центрі">
+    <span class="stage-label">Композиція · Мозаїка / Силует</span>
+    <svg class="mosaic" id="mosaic" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <div class="figure-wrap">
+      <svg class="figure" viewBox="0 0 100 130" aria-hidden="true">
+        <circle cx="50" cy="32" r="22"/>
+        <path d="M 8 130 C 8 78, 24 64, 50 64 C 76 64, 92 78, 92 130 Z"/>
+      </svg>
+    </div>
+    <span class="stage-tag">01 — Один світ</span>
+  </section>
+
+  <p class="slogan">
+    Різні обличчя — <span class="accent">один світ.</span>
+    <span class="l2">Рівні права — <span class="accent">спільне майбутнє.</span></span>
+  </p>
+
+  <footer class="footer">
+    <div>
+      <span class="label">Про плакат</span>
+      <p>«Спектр можливостей» — це візуальна декларація того, що інклюзія починається з погляду. Бачити людину, а не її бар'єри. Чути голос, а не діагноз. Створювати простір, у якому місце є для кожного.</p>
+    </div>
+    <div>
+      <span class="label">Адаптивність</span>
+      <p>Сам плакат є інклюзивним: панель праворуч дозволяє увімкнути високий контраст, спеціальний шрифт для людей з дислексією та змінити розмір тексту.</p>
+    </div>
+    <div>
+      <span class="label">Поділись</span>
+      <p>Спробуй усі режими. Подумай, який крок до відкритішого суспільства можеш зробити саме ти. Розкажи про це у своїх соцмережах із #СпектрМожливостей.</p>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+/* ============================================================
+   Mosaic generation
+   ============================================================ */
+const svg = document.getElementById('mosaic');
+const palette = [
+  '#F4C453', // saffron
+  '#E25C3A', // coral
+  '#D6437A', // rose
+  '#7C5BD8', // violet
+  '#3D5AF1', // cobalt
+  '#1FA9B5', // teal
+  '#2EB872', // emerald
+  '#B8D442', // lime
+  '#F08530', // orange
+  '#EF476F', // pink
+  '#118AB2', // ocean
+  '#06D6A0', // mint
+  '#FFD166', // amber
+  '#9B5DE5'  // plum
+];
+
+const cols = 24;
+const rows = 18;
+const cellW = 120 / cols;
+const cellH = 90 / rows;
+const ns = 'http://www.w3.org/2000/svg';
+
+const shapes = ['rect', 'rect', 'rect', 'circle', 'diamond']; // weight toward rects
+
+function rand(min, max) { return min + Math.random() * (max - min); }
+function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+
+for (let r = 0; r < rows; r++) {
+  for (let c = 0; c < cols; c++) {
+    const cx = c * cellW + cellW / 2;
+    const cy = r * cellH + cellH / 2;
+    const pad = 0.45;
+    const w = cellW - pad;
+    const h = cellH - pad;
+    const shape = pick(shapes);
+    const color = pick(palette);
+    let el;
+
+    if (shape === 'circle') {
+      el = document.createElementNS(ns, 'circle');
+      el.setAttribute('cx', cx);
+      el.setAttribute('cy', cy);
+      el.setAttribute('r', Math.min(w, h) / 2);
+    } else if (shape === 'diamond') {
+      el = document.createElementNS(ns, 'rect');
+      el.setAttribute('x', cx - w / 2);
+      el.setAttribute('y', cy - h / 2);
+      el.setAttribute('width', w);
+      el.setAttribute('height', h);
+      el.setAttribute('transform', `rotate(45 ${cx} ${cy})`);
+      el.setAttribute('rx', 0.3);
+    } else {
+      el = document.createElementNS(ns, 'rect');
+      el.setAttribute('x', cx - w / 2);
+      el.setAttribute('y', cy - h / 2);
+      el.setAttribute('width', w);
+      el.setAttribute('height', h);
+      el.setAttribute('rx', 0.5);
+    }
+
+    el.setAttribute('fill', color);
+    el.setAttribute('class', 'tile' + (Math.random() > 0.55 ? ' alt' : ''));
+    // staggered pop-in delay
+    el.style.animationDelay = ((r + c) * 14 + Math.random() * 80) + 'ms';
+    svg.appendChild(el);
+  }
+}
+
+// Reactive tile click — small color shuffle for fun
+svg.addEventListener('click', (e) => {
+  if (e.target.classList && e.target.classList.contains('tile')) {
+    e.target.setAttribute('fill', pick(palette));
+  }
+});
+
+/* ============================================================
+   Accessibility controls
+   ============================================================ */
+const body = document.body;
+const hcBtn = document.getElementById('hc');
+const dyBtn = document.getElementById('dy');
+const sizeBtns = document.querySelectorAll('.a11y-btn.size');
+const resetBtn = document.getElementById('reset');
+
+function setHC(on) {
+  body.classList.toggle('high-contrast', on);
+  hcBtn.classList.toggle('on', on);
+  hcBtn.setAttribute('aria-pressed', on);
+  hcBtn.textContent = on ? 'вимкн.' : 'увімкн.';
+}
+function setDY(on) {
+  body.classList.toggle('dyslexia', on);
+  dyBtn.classList.toggle('on', on);
+  dyBtn.setAttribute('aria-pressed', on);
+  dyBtn.textContent = on ? 'вимкн.' : 'увімкн.';
+}
+function setSize(val) {
+  document.documentElement.style.setProperty('--font-scale', val);
+  sizeBtns.forEach(b => b.classList.toggle('on', b.dataset.size === String(val)));
+}
+
+hcBtn.addEventListener('click', () => setHC(!body.classList.contains('high-contrast')));
+dyBtn.addEventListener('click', () => setDY(!body.classList.contains('dyslexia')));
+sizeBtns.forEach(btn => btn.addEventListener('click', () => setSize(btn.dataset.size)));
+resetBtn.addEventListener('click', () => {
+  setHC(false);
+  setDY(false);
+  setSize('1');
+});
+</script>
+</body>
+</html>
