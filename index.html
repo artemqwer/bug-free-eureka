@@ -341,7 +341,7 @@
   .a11y-reset:hover { opacity: 1; }
 
   @media (max-width: 880px) {
-    .poster { padding: 36px 24px 80px; }
+    .poster { padding: 36px 24px 140px; }
     .footer { grid-template-columns: 1fr; gap: 24px; }
     .a11y {
       top: auto;
@@ -351,6 +351,53 @@
       min-width: 0;
     }
     .figure { width: 36%; }
+  }
+
+  @media (max-width: 580px) {
+    .poster { padding: 24px 16px 160px; gap: 28px; }
+    .topbar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .title {
+      font-size: clamp(2rem, 9vw, 2.5rem);
+    }
+    .title .small {
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+    .stage {
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+    }
+    .stage-label { top: 12px; left: 16px; font-size: 0.6rem; }
+    .stage-tag { bottom: 12px; right: 16px; font-size: 0.6rem; }
+    .figure { width: 45%; }
+    .slogan {
+      font-size: clamp(1.4rem, 7vw, 1.8rem);
+    }
+    .footer {
+      font-size: 0.85rem;
+      gap: 20px;
+    }
+    .a11y {
+      padding: 14px;
+      gap: 10px;
+      border-radius: 14px;
+    }
+    .a11y-row > label, .a11y-row > .lbl {
+      font-size: 0.8rem;
+    }
+    .a11y-btn {
+      padding: 7px 10px;
+      font-size: 0.72rem;
+      min-width: 54px;
+    }
+    .size-group .a11y-btn {
+      padding: 7px 8px;
+      min-width: 32px;
+    }
   }
 
   /* tile pop-in animation on load */
